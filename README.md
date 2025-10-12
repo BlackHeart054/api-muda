@@ -1,98 +1,266 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# **📘 Documentação da API de Snippets de Código**
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![NestJS](https://img.shields.io/badge/NestJS-^10.0.0-red)](https://nestjs.com/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-^5.0.0-blue)](https://www.typescriptlang.org/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-^16.0.0-blue)](https://www.postgresql.org/)
+[![PostgreSQL](https://img.shields.io/badge/Prisma_ORM-2D3748?style=flat-square&logo=prisma&logoColor=white)](https://www.prisma.io/)
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+---
 
-## Description
+## **1. Visão Geral da API**
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+Esta API foi projetada para que desenvolvedores possam **buscar**, **compartilhar** e **gerenciar snippets de código**.
+O objetivo é criar um **repositório centralizado e de fácil acesso** para soluções de programação, organizadas por linguagem, tags e tipo de problema.
 
-## Project setup
+A arquitetura segue o padrão **RESTful** e utiliza o formato **JSON** para troca de dados.
+Operações que modificam dados (criação, atualização e exclusão) requerem autenticação via **JWT (JSON Web Token)**.
 
-```bash
-$ npm install
+---
+
+### **1.1. Equipe**
+
+O responsável pelo desenvolvimento dessa **API** será eu, vulgo **Lucas da Silva de Menezes**.
+
+---
+
+### **1.2. Propósito**
+
+A API gerencia uma coleção de _snippets_ de código, permitindo operações de **CRUD** (Create, Read, Update, Delete), além de **busca avançada** e **descoberta de snippets aleatórios**.
+
+---
+
+### **1.3. Base URL**
+
+`http://localhost:3000/api`
+
+---
+
+### **1.4. Formato de Dados**
+
+A API **aceita e retorna dados exclusivamente no formato JSON**.
+
+---
+
+### **1.5. Autenticação**
+
+As operações que modificam dados são **protegidas** e exigem autenticação JWT.
+
+| Propriedade | Valor |
+| :--- | :--- |
+| **Método** | JWT (JSON Web Token) |
+| **Localização** | Header `Authorization` |
+| **Exemplo** | `Authorization: Bearer <seu_token_jwt_aqui>` |
+
+---
+
+## **2. Recursos (Entidades)**
+
+### **2.1. Recurso: Snippets**
+
+O recurso principal da API, representando os trechos de código armazenados no sistema.
+
+---
+
+#### **2.1.1. Modelo de Dados — Snippet**
+
+| Campo | Tipo | Descrição | Obrigatório |
+| :--- | :--- | :--- | :---: |
+| `id` | integer | Identificador único do snippet | Não (gerado automaticamente) |
+| `title` | string | Título do snippet | ✅ |
+| `language` | string | Linguagem de programação do código | ✅ |
+| `code` | string | O trecho de código em si | ✅ |
+| `description` | string | Descrição sobre o snippet | ✅ |
+| `tags` | array[string] | Lista de tags para categorização | ✅ |
+| `author` | string | Nome do autor ou criador do snippet | ✅ |
+| `created_at` | datetime | Data e hora de criação (ISO 8601) | Não (gerado automaticamente) |
+| `updated_at` | datetime | Data e hora da última atualização (ISO 8601) | Não (gerado automaticamente) |
+
+---
+
+## **3. Endpoints Detalhados**
+
+### **3.1. `GET /snippets`**
+
+Retorna uma lista paginada de todos os snippets, com possibilidade de filtros.
+
+**Parâmetros de Query:**
+
+| Parâmetro | Tipo | Descrição |
+| :--- | :--- | :--- |
+| `language` | string | Filtra snippets pela linguagem de programação. |
+| `tag` | string | Filtra snippets por uma tag específica. |
+| `title` | string | Busca snippets por título. |
+
+**Exemplo de Resposta (Status `200 OK`):**
+
+```json
+[
+  {
+    "id": 1,
+    "title": "Função de Ordenação Rápida",
+    "language": "Python",
+    "code": "def quicksort(arr): ...",
+    "description": "Implementação do algoritmo Quicksort para ordenação de listas.",
+    "tags": ["algoritmo", "ordenação", "python"],
+    "author": "Alan Turing",
+    "created_at": "2025-10-12T14:30:00Z",
+    "updated_at": "2025-10-12T14:30:00Z"
+  }
+]
 ```
 
-## Compile and run the project
+### **3.2. `POST /snippets`**
 
-```bash
-# development
-$ npm run start
+Adiciona um novo trecho de código ao banco de dados. (Requer Autenticação)
 
-# watch mode
-$ npm run start:dev
+**Corpo da Requisição (JSON):**
 
-# production mode
-$ npm run start:prod
+```json
+[
+    {
+      "title": "Conexão com Banco de Dados",
+      "language": "JavaScript",
+      "code": "const connect = () => { ... }",
+      "description": "Função para conectar a um banco de dados PostgreSQL.",
+      "tags": ["database", "postgres", "node"],
+      "author": "Ada Lovelace"
+    }
+]
 ```
 
-## Run tests
+**Exemplo de Resposta (`Status 201 Created`):**
 
-```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+```json
+[
+  {
+    "id": 1,
+    "title": "Função de Ordenação Rápida",
+    "language": "Python",
+    "code": "def quicksort(arr): ...",
+    "description": "Implementação do algoritmo Quicksort para ordenação de listas.",
+    "tags": ["algoritmo", "ordenação", "python"],
+    "author": "Alan Turing",
+    "created_at": "2025-10-12T14:30:00Z",
+    "updated_at": "2025-10-12T14:30:00Z"
+  }
+]
 ```
 
-## Deployment
+### **3.3. `GET /snippets/random`**
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+Retorna um único snippet escolhido aleatoriamente do banco de dados.
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+**Exemplo de Resposta (Status 200 OK):**
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+```json
+{
+  "id": 1,
+  "title": "Função de Ordenação Rápida",
+  "language": "Python",
+  "code": "def quicksort(arr): ...",
+  "description": "Implementação do algoritmo Quicksort para ordenação de listas.",
+  "tags": ["algoritmo", "ordenação", "python"],
+  "author": "Alan Turing",
+  "created_at": "2025-10-12T14:30:00Z",
+  "updated_at": "2025-10-12T14:30:00Z"
+}
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+### **3.4. `GET /snippets/{id}`**
 
-## Resources
+Busca e retorna um snippet específico pelo seu ID.
 
-Check out a few resources that may come in handy when working with NestJS:
+**Parâmetros de Rota:**
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+| Parâmetro | Tipo | Descrição |
+| :--- | :--- | :--- |
+| `id` | integer | ID do snippet a ser retornado.|
 
-## Support
+**Exemplo de Resposta (`Status 200 OK`):**
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+```json
+{
+    "id": 1,
+    "title": "Função de Ordenação Rápida",
+    "language": "Python",
+    "code": "def quicksort(arr): ...",
+    "description": "Implementação do algoritmo Quicksort para ordenação de listas.",
+    "tags": ["algoritmo", "ordenação", "python"],
+    "author": "Alan Turing",
+    "created_at": "2025-10-12T14:30:00Z",
+    "updated_at": "2025-10-12T14:30:00Z"
+}  
+```
+### **3.5. `PUT /snippets/{id}`**
 
-## Stay in touch
+Atualiza os dados de um snippet existente pelo seu ID. (Requer Autenticação)
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+**Parâmetros de Rota:**
 
-## License
+| Parâmetro | Tipo | Descrição |
+| :--- | :--- | :--- |
+| `id` | integer | ID do snippet a ser atualizado.|
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+**Corpo da Requisição (JSON):**
+
+```json
+{
+  "title": "Função de Ordenação Rápida (Otimizada)",
+  "code": "def quicksort_optimized(arr): ...",
+  "tags": ["algoritmo", "ordenação", "python", "performance"]
+}
+```
+
+**Exemplo de Resposta (`Status 200 OK`):**
+
+```json
+{
+  "id": 1,
+  "title": "Função de Ordenação Rápida (Otimizada)",
+  "language": "Python",
+  "code": "def quicksort_optimized(arr): ...",
+  "description": "Implementação do algoritmo Quicksort para ordenação de listas.",
+  "tags": ["algoritmo", "ordenação", "python", "performance"],
+  "author": "Alan Turing",
+  "created_at": "2025-10-12T14:30:00Z",
+  "updated_at": "2025-10-12T15:30:00Z"
+}
+```
+
+### **3.6. `DELETE /snippets/{id}`**
+
+Deleta um snippet do banco de dados pelo seu ID. (Requer Autenticação)
+
+**Parâmetros de Rota:**
+
+| Parâmetro | Tipo | Descrição |
+| :--- | :--- | :--- |
+| `id` | integer | ID do snippet a ser deletado.|
+
+**Resposta (`Status 204 No Content`):**
+
+A requisição bem-sucedida não retorna corpo de resposta.
+
+## **4. Códigos de Status HTTP**
+
+| Código | Descrição |
+| :--- | :--- |
+| **200 OK	** | Requisição bem-sucedida |
+| **201 Created	** | Recurso criado com sucesso |
+| **204 No Content	** | Recurso deletado com sucesso |
+| **400 Bad Request	** | Requisição inválida |
+| **401 Unauthorized	** | Falha na autenticação |
+| **404 Not Found	** | 	Recurso não encontrado |
+| **500 Internal Server Error	** | Erro interno do servidor |
+
+## **5. Tecnologias e Stack**
+
+- Framework: NestJS
+- Linguagem: TypeScript
+- Banco de Dados: PostgreSQL
+- ORM: Prisma
+- Autenticação: JWT
+
+## **6. Licença**
+Distribuído sob a licença `MIT`.
